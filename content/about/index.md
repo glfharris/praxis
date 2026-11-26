@@ -16,7 +16,7 @@ Use the contents list to jump to a section. Optional evidence notes can be expan
 
 Guides and explanations remain unpublished until clinical and editorial review is complete. Demonstration pages in draft previews are labelled and are not clinical guidance.
 
-Article information identifies authors and reviewers where recorded. A review date records an actual clinical content review; an updated date records a substantive revision. References appear at the end of each article.
+Article information identifies authors and reviewers where recorded. Author names link to the [author directory](@/authors/index.md). A review date records an actual clinical content review; an updated date records a substantive revision. References appear at the end of each article.
 
 ## Scope and responsibility
 

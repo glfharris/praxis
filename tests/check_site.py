@@ -1,5 +1,6 @@
 """Build-level migration checks. Run with: python3 tests/check_site.py"""
 
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -46,6 +47,7 @@ class SiteMigrationChecks(unittest.TestCase):
         cls.fixture.write_text('''+++
 title = "Migration check"
 draft = true
+authors = ["Dr George L. F. Harris", "Dr Ollie Ingham Clark"]
 [extra]
 reviewers = ["Reviewer & colleague"]
 +++
@@ -113,6 +115,16 @@ sort_by = "title"
             bundle.mkdir()
             shutil.copy2(ROOT / f"examples/{kind}.md", bundle / "index.md")
         shutil.copy2(ROOT / "examples/guide-figure.svg", starters / "guide")
+        cls.single_author = cls.site / "content/single-author-check.md"
+        cls.single_author.write_text('''+++
+title = "Single author check"
+template = "article.html"
+draft = true
+authors = ["Dr George L. F. Harris"]
++++
+
+An article with its own author list.
+''')
         cls.run_zola("build", "--output-dir", "public")
         cls.run_zola("build", "--drafts", "--base-url", "https://example.test/handbook", "--output-dir", "drafts")
 
@@ -252,6 +264,105 @@ sort_by = "title"
         self.assertEqual(len([a for a in guide.attrs("li") if a.get("id", "").startswith("fn-")]), 1)
         explainer = Markup(self.site / "drafts/procedures/authoring-check/explainer/index.html")
         self.assertEqual(len([a for a in explainer.attrs("li") if a.get("id", "").startswith("fn-")]), 1)
+
+    def test_existing_article_bylines_link_to_author_entries(self):
+        articles = (
+            "central-venous-access/internal-jugular-cvc",
+            "central-venous-access/choosing-a-site",
+            "central-venous-access/chest-radiograph-confirmation",
+            "central-venous-access/coagulation-thresholds",
+            "arterial-line-insertion/radial-arterial-line",
+        )
+        for build, base_url in (
+            ("public", "https://praxis.glfharris.com"),
+            ("drafts", "https://example.test/handbook"),
+        ):
+            directory = Markup(self.site / build / "authors/index.html")
+            ids = [a["id"] for a in directory.attrs("h2")]
+            self.assertEqual(ids, ["ollie-ingham-clark", "george-l-f-harris"])
+            nav_link = next(a for a in directory.attrs("a") if a.get("href") == f"{base_url}/authors/")
+            self.assertEqual(nav_link.get("aria-current"), "page")
+            for article in articles:
+                path = self.site / build / f"procedures/{article}/index.html"
+                source = ROOT / f"content/procedures/{article}/index.md"
+                frontmatter = source.read_text().split("+++", 2)[1]
+                is_draft = re.search(r"^draft\s*=\s*true\s*(?:#.*)?$", frontmatter, re.M)
+                if build == "public" and is_draft:
+                    self.assertFalse(path.exists())
+                    continue
+                with self.subTest(build=build, article=article):
+                    html = path.read_text()
+                    byline = re.search(r"<dt>Authors</dt><dd>(.*?)</dd>", html, re.S).group(1)
+                    self.assertIn("Dr Ollie Ingham Clark", byline)
+                    self.assertIn("Dr George L. F. Harris", byline)
+                    self.assertLess(byline.index("ollie-ingham-clark"), byline.index("george-l-f-harris"))
+                    for author_id in ids:
+                        self.assertIn(f'href="{base_url}/authors/#{author_id}"', byline)
+
+    def test_authorship_is_explicit_and_preserves_article_order(self):
+        single = (self.site / "drafts/single-author-check/index.html").read_text()
+        byline = re.search(r"<dt>Authors</dt><dd>(.*?)</dd>", single, re.S).group(1)
+        self.assertIn("Dr George L. F. Harris", byline)
+        self.assertNotIn("Dr Ollie Ingham Clark", byline)
+        fixture = (self.site / "drafts/procedures/central-venous-access/migration-check/index.html").read_text()
+        byline = re.search(r"<dt>Authors</dt><dd>(.*?)</dd>", fixture, re.S).group(1)
+        self.assertLess(byline.index("george-l-f-harris"), byline.index("ollie-ingham-clark"))
+        starter = (self.site / "drafts/procedures/authoring-check/guide/index.html").read_text()
+        self.assertNotIn("<dt>Authors</dt>", starter, "An article without authors must not inherit a byline")
+
+    def test_unregistered_author_fails_build(self):
+        original = self.single_author.read_text()
+        try:
+            self.single_author.write_text(original.replace("Dr George L. F. Harris", "Unregistered author"))
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                self.run_zola("build", "--drafts", "--output-dir", "invalid-author")
+            output = error.exception.stderr + error.exception.stdout
+            self.assertIn("Unregistered author", output)
+            self.assertIn("content/authors/index.md", output)
+        finally:
+            self.single_author.write_text(original)
+
+    def test_byline_separators_for_one_two_and_more_authors(self):
+        directory = self.site / "content/authors/index.md"
+        original_directory = directory.read_text()
+        original_article = self.single_author.read_text()
+        first = "Dr Ollie Ingham Clark"
+        second = "Dr George L. F. Harris"
+        third = "Test Author C"
+        fourth = "Test Author D"
+        cases = (
+            ([first], first),
+            ([first, second], f"{first} & {second}"),
+            ([first, second, third], f"{first}, {second}, and {third}"),
+            ([first, second, third, fourth], f"{first}, {second}, {third}, and {fourth}"),
+        )
+        try:
+            parts = original_directory.split("+++", 2)
+            parts[1] += '''
+[[extra.profiles]]
+id = "test-author-c"
+name = "Test Author C"
+
+[[extra.profiles]]
+id = "test-author-d"
+name = "Test Author D"
+'''
+            directory.write_text("+++".join(parts))
+            for authors, expected in cases:
+                with self.subTest(authors=authors):
+                    field = "authors = [" + ", ".join(f'"{name}"' for name in authors) + "]"
+                    self.single_author.write_text(original_article.replace(
+                        'authors = ["Dr George L. F. Harris"]', field))
+                    output = f"byline-format-{len(authors)}"
+                    self.run_zola("build", "--drafts", "--output-dir", output)
+                    html = (self.site / output / "single-author-check/index.html").read_text()
+                    byline = re.search(r"<dt>Authors</dt><dd>(.*?)</dd>", html, re.S).group(1)
+                    visible = " ".join(unescape(re.sub(r"<[^>]+>", "", byline)).split())
+                    self.assertEqual(visible, expected)
+                    self.assertEqual(len(re.findall(r'<a\b', byline)), len(authors))
+        finally:
+            directory.write_text(original_directory)
+            self.single_author.write_text(original_article)
 
     def test_missing_image_fails_build(self):
         original = self.fixture.read_text()

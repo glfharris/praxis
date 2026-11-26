@@ -1,7 +1,8 @@
 +++
 title = "Choosing a central venous access site"
-description = "How anatomy, bleeding risk, infection, thrombosis and intended use shape the choice of a central line site."
+description = "Balancing anatomy, bleeding risk, infection, thrombosis and intended treatment."
 template = "article.html"
+authors = ["Dr Ollie Ingham Clark", "Dr George L. F. Harris"]
 draft = false
 
 [extra]

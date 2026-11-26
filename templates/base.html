@@ -25,6 +25,7 @@
       </a>
       <nav class="primary-nav" aria-label="Primary navigation">
         <a href="{{ get_url(path='@/procedures/_index.md') | safe }}"{% if nav_path is starting_with(pat='/procedures/') %} aria-current="page"{% endif %}>Procedures</a>
+        <a href="{{ get_url(path='@/authors/index.md') | safe }}"{% if nav_path == '/authors/' %} aria-current="page"{% endif %}>Authors</a>
         <a href="{{ get_url(path='@/about/index.md') | safe }}"{% if nav_path == '/about/' %} aria-current="page"{% endif %}>About</a>
       </nav>
     </div>

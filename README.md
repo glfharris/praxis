@@ -77,6 +77,7 @@ magick static/favicon-32.png -define icon:auto-resize=32,16 static/favicon.ico
 
 ```text
 content/                 Published content tree and page-bundle assets
+  authors/               Author directory and centrally maintained profiles
   procedures/            Procedure families, guides and explainers
   showcase/              Draft component and typography test page
 templates/               Page shells and shared partials

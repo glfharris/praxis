@@ -3,6 +3,7 @@ title = "Procedure title"
 description = "Preparation, technique and aftercare."
 template = "article.html"
 draft = true
+# authors = ["Registered author name"]
 # date = YYYY-MM-DD
 # updated = YYYY-MM-DD
 

@@ -3,6 +3,7 @@ title = "Focused question"
 description = "A concise summary of what this explainer answers."
 template = "article.html"
 draft = true
+# authors = ["Registered author name"]
 # date = YYYY-MM-DD
 # updated = YYYY-MM-DD
 

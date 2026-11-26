@@ -1,7 +1,8 @@
 +++
 title = "Confirming central line position on a chest X-ray"
-description = "Assessing catheter course, tip position and insertion complications before using a central line."
+description = "Assessing catheter course, tip position and insertion complications."
 template = "article.html"
+authors = ["Dr Ollie Ingham Clark", "Dr George L. F. Harris"]
 draft = false
 
 [extra]

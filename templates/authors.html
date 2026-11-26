@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} · {{ config.title }}{% endblock title %}
+{% block description %}{{ page.description | default(value=config.description) }}{% endblock description %}
+
+{% block content %}
+<div class="page-width section-page authors-page">
+  {% include "partials/breadcrumbs.html" %}
+  <header class="page-header">
+    <h1>{{ page.title }}</h1>
+  </header>
+  {% if page.content %}<div class="prose">{{ page.content | safe }}</div>{% endif %}
+  <div class="author-directory">
+    {% for profile in page.extra.profiles %}
+    <section class="author-entry" aria-labelledby="{{ profile.id }}">
+      <h2 id="{{ profile.id }}">{{ profile.name }}</h2>
+      {% if profile.role or profile.gmc_number %}
+      <p class="author-entry__meta">
+        {% if profile.role %}<span>{{ profile.role }}</span>{% endif %}
+        {% if profile.role and profile.gmc_number %}<span aria-hidden="true"> · </span>{% endif %}
+        {% if profile.gmc_number %}<a href="https://www.gmc-uk.org/registrants/{{ profile.gmc_number }}" aria-label="View GMC register entry for {{ profile.name }}">GMC {{ profile.gmc_number }}</a>{% endif %}
+      </p>
+      {% endif %}
+      {% if profile.bio %}<p class="author-entry__bio">{{ profile.bio }}</p>{% endif %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock content %}

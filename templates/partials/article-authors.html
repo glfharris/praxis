@@ -1,0 +1,10 @@
+{% set author_directory = get_page(path="authors/index.md") %}
+{% set author_count = page.authors | length %}
+{% for author_name in page.authors %}
+  {% set matches = [profile for profile in author_directory.extra.profiles if profile.name == author_name] %}
+  {% if matches | length != 1 %}
+    {{ throw(message="Article author '" ~ author_name ~ "' must match exactly one profile in content/authors/index.md (article: " ~ page.title ~ ").") }}
+  {% endif %}
+  {% set profile = matches[0] %}
+  <a class="article-author-link" href="{{ author_directory.permalink | safe }}#{{ profile.id }}">{{ profile.name }}</a>{% if not loop.last %}{% if author_count == 2 %} &amp; {% elif loop.index == author_count - 1 %}, and {% else %}, {% endif %}{% endif %}
+{% endfor %}

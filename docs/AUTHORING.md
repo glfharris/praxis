@@ -63,6 +63,35 @@ kind = "guide"
 
 `extra.kind` supports `guide` and `explainer`. If omitted, templates treat the page as a guide.
 
+### Authors
+
+Set the native `authors` field on each article, before `[extra]`, using the display names registered in `content/authors/index.md`:
+
+```toml
+authors = ["Dr Ollie Ingham Clark", "Dr George L. F. Harris"]
+```
+
+List only that article's authors, in the intended byline order. There is no site-wide default; future articles can have a different list. Omit `authors` when authorship is unknown. The component showcase and authoring starters are development material and do not inherit clinical article attribution.
+
+Bylines display one author alone, two as `A & B`, and three or more as `A, B, and C`, with each name linked to its directory entry.
+
+The `/authors/` directory maintains one entry per person in its front matter:
+
+```toml
+[[extra.profiles]]
+id = "firstname-lastname"
+name = "Registered author name"
+# role = "Optional role, supplied by the author"
+# gmc_number = "1234567"
+# bio = "Optional short biography, supplied by the author"
+```
+
+Use a unique, stable lowercase hyphenated `id` for each entry; article bylines link to `/authors/#firstname-lastname`. Names must be unique and match the article's `authors` values exactly. A missing or ambiguous profile fails the build. Keep the `id` stable if a display name changes, and update that name in the affected articles. Roles and biographies are optional plain text; omit them until supplied.
+
+An optional `gmc_number` string adds a link to that author's entry on the GMC register. Use the registration number supplied by the author; the directory does not assert a registration or licensing status.
+
+### Reviewers and dates
+
 Use `extra.reviewers` for the names of people who have reviewed the article. It is a list of strings, displayed alongside authors and dates. Add names only after the review has happened.
 
 The optional dates have distinct meanings:
@@ -118,6 +147,8 @@ Use the figure component when a caption or credit is needed. `page`, `src` and `
 ```
 
 The figure component validates the page-relative asset through Zola and emits its intrinsic dimensions. Its relative URL remains correct on nested routes and when the site is hosted below a URL prefix. Captions and credits are plain text and are escaped automatically. Do not put Markdown in those parameters.
+
+Figures are centred and capped at the image's intrinsic width, including the caption container. They shrink to fit narrower screens. Paired figures retain their shared layout, with each image fitting its allotted space without enlargement.
 
 For a credit containing links, use a figure block and put the attribution in its body as inline HTML. It appears beneath the caption inside the same box; omit the plain-text `credit` parameter when using this form.
 

@@ -1,7 +1,8 @@
 +++
 title = "Coagulation thresholds before central venous access"
-description = "When to correct clotting or platelets before inserting a central line, and when not to delay."
+description = "Bleeding risk, correction thresholds and when not to delay insertion."
 template = "article.html"
+authors = ["Dr Ollie Ingham Clark", "Dr George L. F. Harris"]
 draft = true
 
 [extra]

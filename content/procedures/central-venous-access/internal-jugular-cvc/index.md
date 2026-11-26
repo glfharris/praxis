@@ -1,7 +1,8 @@
 +++
 title = "Ultrasound-guided internal jugular CVC insertion"
-description = "Ultrasound-guided Seldinger insertion of a central venous catheter in the internal jugular vein."
+description = "Preparation, Seldinger technique and checks before use."
 template = "article.html"
+authors = ["Dr Ollie Ingham Clark", "Dr George L. F. Harris"]
 
 [extra]
 kind = "guide"
